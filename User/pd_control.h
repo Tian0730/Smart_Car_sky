@@ -4,9 +4,9 @@
 #include "stm32f1xx_hal.h"
 
 /* PD Control Parameters (default values, tunable via UART) */
-#define PD_DEFAULT_KP           10.0f
-#define PD_DEFAULT_KD           1.0f
-#define PD_DEFAULT_MAX_OUT      50.0f
+#define PD_DEFAULT_KP           0.03f
+#define PD_DEFAULT_KD           0.2f
+#define PD_DEFAULT_MAX_OUT      12.0f
 #define PD_DEFAULT_STEPS_PER_CM 20.0f
 
 /* K230 incoming data (text protocol: B:xxx T:xxx) */
