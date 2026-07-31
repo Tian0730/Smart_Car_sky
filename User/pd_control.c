@@ -33,10 +33,10 @@ static void set_motor_speed_both(int32_t speed)
     uint16_t abs_speed;
 
     if (speed >= 0) {
-        dir = MOTOR_DIR_FORWARD;
+        dir = MOTOR_DIR_REVERSE;
         abs_speed = (uint16_t)speed;
     } else {
-        dir = MOTOR_DIR_REVERSE;
+        dir = MOTOR_DIR_FORWARD;
         abs_speed = (uint16_t)(-speed);
     }
 

@@ -175,11 +175,23 @@ void debug_uart_init(void)
   * @brief  VOFA+ FireWater 协议发送
   *         格式: c1,c2,c3,c4\n  (4通道浮点数，逗号分隔)
   *         ch1=target_cm  ch2=ball_cm  ch3=output_cm/s  ch4=speed_steps/s
+  *         手动格式化浮点，避免依赖 newlib-nano 的 %f (默认禁用)
   */
 void vofa_send(float c1, float c2, float c3, float c4)
 {
+    /* 将浮点 ×100 取整，手动插小数点，避免 %f */
+    int32_t v1 = (int32_t)(c1 * 100.0f + (c1 >= 0 ? 0.5f : -0.5f));
+    int32_t v2 = (int32_t)(c2 * 100.0f + (c2 >= 0 ? 0.5f : -0.5f));
+    int32_t v3 = (int32_t)(c3 * 100.0f + (c3 >= 0 ? 0.5f : -0.5f));
+    int32_t v4 = (int32_t)(c4 + (c4 >= 0 ? 0.5f : -0.5f));
+
     char buf[64];
-    int len = snprintf(buf, sizeof(buf), "%.2f,%.2f,%.2f,%.0f\n", c1, c2, c3, c4);
+    int len = snprintf(buf, sizeof(buf),
+        "%d.%02d,%d.%02d,%d.%02d,%d\n",
+        (int)(v1 / 100), (int)((v1 < 0 ? -v1 : v1) % 100),
+        (int)(v2 / 100), (int)((v2 < 0 ? -v2 : v2) % 100),
+        (int)(v3 / 100), (int)((v3 < 0 ? -v3 : v3) % 100),
+        (int)v4);
     if (len > 0 && len < (int)sizeof(buf)) {
         HAL_UART_Transmit(&huart3, (uint8_t *)buf, len, 10);
     }

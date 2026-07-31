@@ -5,9 +5,9 @@
 
 /* PD Control Parameters (default values, tunable via UART) */
 #define PD_DEFAULT_KP           10.0f
-#define PD_DEFAULT_KD           0.3f
-#define PD_DEFAULT_MAX_OUT      20.0f
-#define PD_DEFAULT_STEPS_PER_CM 50.0f
+#define PD_DEFAULT_KD           1.0f
+#define PD_DEFAULT_MAX_OUT      50.0f
+#define PD_DEFAULT_STEPS_PER_CM 20.0f
 
 /* K230 incoming data (text protocol: B:xxx T:xxx) */
 typedef struct {
