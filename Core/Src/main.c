@@ -30,6 +30,8 @@
 #include "ATD5984.h"
 #include "struct_typedef.h"
 #include "K230_send.h"
+#include "pd_control.h"
+#include "debug_uart.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -101,26 +103,24 @@ int main(void)
   MX_USART3_UART_Init();
   MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
-	// 初始化步进电机驱动（PWM已在CubeMX中配置）
 	ATD5984_Init();
-	
-	// 初始化K230通信模块
+
 	k230_init();
-	
-	// ADC已在CubeMX初始化中完成
-	
-	// 设置初始方向为正转
+
+	pd_control_init();
+
 	DIR1_H();
 	DIR2_H();
-	
-	// 初始状态：电机停止（关闭PWM输出）
+
 	HAL_TIM_PWM_Stop(&htim4, TIM_CHANNEL_1);
 	HAL_TIM_PWM_Stop(&htim3, TIM_CHANNEL_1);
-	
-	// 开启USART1接收中断（用于接收K230电机指令）
+
 	HAL_UART_Receive_IT(&huart1, (uint8_t *)&k230_rx_data, 1);
-	
-	printf("K230 Motor Control System Ready!\r\n");
+
+	debug_uart_init();
+
+	printf("PD Control System Ready!\r\n");
+	pd_control_print_params();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -130,13 +130,8 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	// 处理K230电机指令
-	k230_handle_motor_cmd();
-	
-	// 可选：保留测试函数，需要时取消注释
-	// StepMotor_Test();
-	
-	HAL_Delay(10);
+	pd_control_update();
+	HAL_Delay(5);
   }
   /* USER CODE END 3 */
 }
@@ -259,11 +254,13 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
 	if (huart->Instance == USART1)
 	{
-		// 处理接收到的字节
 		k230_process_byte(k230_rx_data);
-		
-		// 重新开启接收中断
 		HAL_UART_Receive_IT(&huart1, (uint8_t *)&k230_rx_data, 1);
+	}
+	else if (huart->Instance == USART3)
+	{
+		debug_uart_process_byte(debug_rx_data);
+		HAL_UART_Receive_IT(&huart3, &debug_rx_data, 1);
 	}
 }
 
